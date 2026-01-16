@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CheckMyDays | Daily Tracker</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* 
+         * 🎨 PROFESSIONAL THEME SYSTEM 
+         * Unique "Midnight Glass" Palette
+         */
+        :root {
+            --bg-app: #0f172a;       /* Deep Slate */
+            --bg-panel: #1e293b;     /* Lighter Slate */
+            --bg-glass: rgba(30, 41, 59, 0.7);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --color-yes: #10b981;    /* Emerald Neon */
+            --color-yes-glow: rgba(16, 185, 129, 0.4);
+            
+            --color-no: #f43f5e;     /* Rose Neon */
+            --color-no-glow: rgba(244, 63, 94, 0.4);
+            
+            --color-null: #334155;   /* Empty State */
+            --border: rgba(255, 255, 255, 0.08);
+
+            --radius-lg: 16px;
+            --radius-sm: 8px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        /* RESET & BASE */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 60px; /* Space for scroll */
+            overflow-x: hidden;
+        }
+
+        /* LAYOUT CONTAINER */
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HEADER SECTION */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: var(--color-yes);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .controls select {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: border-color 0.2s;
+        }
+        .controls select:focus { border-color: var(--color-yes); }
+
+        /* DASHBOARD / STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-panel);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Glow Effect on Cards */
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: var(--color-null);
+        }
+        .stat-card.yes::after { background: var(--color-yes); }
+        .stat-card.no::after { background: var(--color-no); }
+        .stat-card.percent::after { background: #60a5fa; }
+
+        .stat-val {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .text-yes { color: var(--color-yes); text-shadow: 0 0 15px var(--color-yes-glow); }
+        .text-no { color: var(--color-no); text-shadow: 0 0 15px var(--color-no-glow); }
+
+        /* CALENDAR GRID */
+        .calendar-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .month-block {
+            background: var(--bg-panel);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        .month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .month-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .month-stats-mini {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .days-grid {
+            display: grid;
+            /* Adaptive Grid: Fits as many as possible, min 45px wide */
+            grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+            gap: 10px;
+        }
+
+        /* DAY INTERACTION BUTTONS */
+        .day-btn {
+            aspect-ratio: 1;
+            background: var(--color-null);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            position: relative;
+        }
+
+        .day-btn:hover { filter: brightness(1.2); }
+        .day-btn:active { transform: scale(0.92); }
+
+        /* STATUS STATES */
+        .day-btn[data-status="yes"] {
+            background: var(--color-yes);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--color-yes-glow);
+        }
+
+        .day-btn[data-status="no"] {
+            background: var(--color-no);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--color-no-glow);
+        }
+
+        /* TODAY INDICATOR */
+        .day-btn.is-today {
+            border: 2px solid #fff;
+        }
+        .day-btn.is-today::before {
+            content: '•';
+            position: absolute;
+            top: 2px;
+            color: white;
+            font-size: 1.2rem;
+            line-height: 0;
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+        .toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* RESPONSIVE MOBILE TWEAKS */
+        @media (max-width: 500px) {
+            .app-container { padding: 15px; }
+            .stats-grid { gap: 10px; }
+            .stat-val { font-size: 1.4rem; }
+            .month-block { padding: 15px; }
+            .days-grid { gap: 8px; }
+            .day-btn { font-size: 0.8rem; border-radius: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header>
+            <div class="brand">
+                <h1>CheckMyDays</h1>
+                <p id="current-full-date">Loading...</p>
+            </div>
+            <div class="controls">
+                <select id="year-select" aria-label="Select Year"></select>
+            </div>
+        </header>
+
+        <!-- STATS DASHBOARD -->
+        <div class="stats-grid">
+            <div class="stat-card yes">
+                <span class="stat-val text-yes" id="stat-yes">0</span>
+                <span class="stat-label">Done</span>
+            </div>
+            <div class="stat-card no">
+                <span class="stat-val text-no" id="stat-no">0</span>
+                <span class="stat-label">Missed</span>
+            </div>
+            <div class="stat-card percent">
+                <span class="stat-val" id="stat-percent">0%</span>
+                <span class="stat-label">Success Rate</span>
+            </div>
+        </div>
+
+        <!-- MAIN CALENDAR -->
+        <main id="calendar-wrapper" class="calendar-wrapper">
+            <!-- Dynamic Injection Here -->
+        </main>
+
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast">Saved Successfully</div>
+
+    <!-- 🔥 FIREBASE & APP LOGIC 🔥 -->
+    <script type="module">
+        // --- 1. FIREBASE CONFIGURATION (Using Modular SDK via CDN) ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Your credentials (from screenshot)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtQy1eckK1Q1j4r0KVvF8a2fZ9P38_RH8",
+            authDomain: "checkmydays.firebaseapp.com",
+            databaseURL: "https://checkmydays-default-rtdb.firebaseio.com",
+            projectId: "checkmydays",
+            storageBucket: "checkmydays.firebasestorage.app",
+            messagingSenderId: "896293948391",
+            appId: "1:896293948391:web:67cf709663f61ebecb0b42",
+            measurementId: "G-9F8QT6WY6Z"
+        };
+
+        // Init Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- 2. STORAGE SERVICE (Local + Cloud Sync) ---
+        const getUserId = () => {
+            let id = localStorage.getItem('cmd_uid');
+            if (!id) {
+                // Generate a random ID for the user if they don't have one
+                id = 'user_' + Date.now().toString(36) + Math.random().toString(36).substr(2);
+                localStorage.setItem('cmd_uid', id);
+            }
+            return id;
+        };
+
+        const USER_ID = getUserId();
+        const LOCAL_KEY = 'checkmydays_data';
+
+        // --- 3. APP LOGIC ---
+        const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const NOW = new Date();
+        const CURRENT_YEAR = NOW.getFullYear();
+        
+        // App State
+        let appData = {};
+        let selectedYear = CURRENT_YEAR;
+
+        // Elements
+        const ui = {
+            calendar: document.getElementById('calendar-wrapper'),
+            yearSelect: document.getElementById('year-select'),
+            statYes: document.getElementById('stat-yes'),
+            statNo: document.getElementById('stat-no'),
+            statPercent: document.getElementById('stat-percent'),
+            dateHeader: document.getElementById('current-full-date'),
+            toast: document.getElementById('toast')
+        };
+
+        // Init
+        function init() {
+            // Set Header Date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            ui.dateHeader.innerText = NOW.toLocaleDateString('en-US', options);
+
+            setupYearSelector();
+            loadData();
+            
+            // Listen to Year Change
+            ui.yearSelect.addEventListener('change', (e) => {
+                selectedYear = parseInt(e.target.value);
+                renderCalendar();
+                updateStats();
+            });
+        }
+
+        // Data Loading Strategy
+        function loadData() {
+            // 1. Instant Load from LocalStorage
+            const local = localStorage.getItem(LOCAL_KEY);
+            if(local) {
+                appData = JSON.parse(local);
+                renderCalendar();
+                updateStats();
+            }
+
+            // 2. Sync from Firebase
+            const userRef = ref(db, 'users/' + USER_ID);
+            onValue(userRef, (snapshot) => {
+                const cloudData = snapshot.val();
+                if(cloudData) {
+                    appData = cloudData;
+                    localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
+                    // Re-render to show updates
+                    renderCalendar();
+                    updateStats();
+                }
+            });
+        }
+
+        // Save Logic
+        function saveDay(year, month, day, status) {
+            // Update Local State
+            if (!appData[year]) appData[year] = {};
+            if (!appData[year][month]) appData[year][month] = {};
+            
+            // If status is null, delete the key to save space, else assign
+            if(status === null) delete appData[year][month][day];
+            else appData[year][month][day] = status;
+
+            // Save LocalStorage
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
+
+            // Save to Firebase
+            set(ref(db, `users/${USER_ID}/${year}/${month}/${day}`), status)
+                .then(() => showToast())
+                .catch(e => console.error(e));
+        }
+
+        // UI Generation
+        function setupYearSelector() {
+            // Logic: 2013 -> Current Year + 1 (Auto updates every year)
+            const startYear = 2013;
+            const endYear = CURRENT_YEAR + 1;
+
+            for(let y = endYear; y >= startYear; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.innerText = y;
+                if(y === CURRENT_YEAR) opt.selected = true;
+                ui.yearSelect.appendChild(opt);
+            }
+        }
+
+        function renderCalendar() {
+            ui.calendar.innerHTML = '';
+            
+            for(let m = 0; m < 12; m++) {
+                // How many days in this month?
+                const daysCount = new Date(selectedYear, m + 1, 0).getDate();
+                
+                // Section
+                const section = document.createElement('div');
+                section.className = 'month-block';
+                
+                // Header
+                const header = document.createElement('div');
+                header.className = 'month-header';
+                header.innerHTML = `<div class="month-name">${MONTHS[m]}</div>`;
+                section.appendChild(header);
+
+                // Grid
+                const grid = document.createElement('div');
+                grid.className = 'days-grid';
+
+                // Days
+                for(let d = 1; d <= daysCount; d++) {
+                    const btn = document.createElement('div');
+                    btn.className = 'day-btn';
+                    btn.innerText = d;
+                    
+                    // Is Today?
+                    if(selectedYear === CURRENT_YEAR && m === NOW.getMonth() && d === NOW.getDate()) {
+                        btn.classList.add('is-today');
+                        header.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+
+                    // Status
+                    const status = appData[selectedYear]?.[m]?.[d];
+                    if(status) btn.setAttribute('data-status', status);
+
+                    // Click
+                    btn.onclick = () => handleToggle(btn, selectedYear, m, d);
+
+                    grid.appendChild(btn);
+                }
+
+                section.appendChild(grid);
+                ui.calendar.appendChild(section);
+            }
+        }
+
+        // Interaction
+        function handleToggle(btn, y, m, d) {
+            // Cycle: Null -> Yes -> No -> Null
+            const current = btn.getAttribute('data-status');
+            let next = null;
+
+            if(!current) next = 'yes';
+            else if(current === 'yes') next = 'no';
+            else next = null;
+
+            // Optimistic UI Update
+            if(next) btn.setAttribute('data-status', next);
+            else btn.removeAttribute('data-status');
+
+            saveDay(y, m, d, next);
+            updateStats();
+        }
+
+        function updateStats() {
+            let yes = 0, no = 0;
+            
+            // Calc stats ONLY for selected year
+            const yearData = appData[selectedYear];
+            if(yearData) {
+                Object.values(yearData).forEach(month => {
+                    if(month) {
+                        Object.values(month).forEach(val => {
+                            if(val === 'yes') yes++;
+                            if(val === 'no') no++;
+                        });
+                    }
+                });
+            }
+
+            // Animate Numbers (Simple)
+            ui.statYes.innerText = yes;
+            ui.statNo.innerText = no;
+
+            const total = yes + no;
+            const pct = total === 0 ? 0 : Math.round((yes / total) * 100);
+            ui.statPercent.innerText = pct + '%';
+        }
+
+        // Toast
+        let toastTimeout;
+        function showToast() {
+            ui.toast.classList.add('visible');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                ui.toast.classList.remove('visible');
+            }, 1500);
+        }
+
+        // Start App
+        init();
+    </script>
+</body>
+</html>
